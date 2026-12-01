@@ -224,6 +224,9 @@ Labels identify individual entrants, seats stay fixed, and each tied winner
 receives one win. Runners retain memory between games and are closed when the
 experiment finishes, including when an exception interrupts it.
 
+The [submission evaluation](experiments/submission-evaluation/README.md) documents
+the four-player tournament and includes the results, analysis, and charts.
+
 ## Layout and checks
 
 - `src/constants.py`, `src/decks.py`, `src/lib.py`: setup rules, immutable catalogs/cards, typed decks.
