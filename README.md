@@ -16,19 +16,28 @@ it defaults to one second per callback.
 
 ## Writing a bot
 
-Put each custom bot implementation in the `src/bot_definitions/` package, then expose
-its class through `src/custom_bots.py`. Implementations can live in separate files:
+Give each bot registered in `src/custom_bots.py` its own package under
+`src/bot_definitions/`. Define the entry class in `bot.py`, put any helpers and
+specialists in the same package, and re-export the entry class in `__init__.py`.
+Put any bot-specific tests in a matching package under `tests/`, with an
+`__init__.py` so unittest discovers them. Keep harness-wide tests directly in
+`tests/`.
 
 ```text
 src/
     bot_definitions/
         __init__.py
-        small_bid_bot.py
-        my_bot.py
+        my_bot/
+            __init__.py
+            bot.py
     custom_bots.py
+tests/
+    my_bot/
+        __init__.py
+        test_bot.py
 ```
 
-For example, define your subclass in `src/bot_definitions/my_bot.py`:
+For example, define your subclass in `src/bot_definitions/my_bot/bot.py`.
 
 ```python
 from collections.abc import Mapping
@@ -54,22 +63,22 @@ class MyBot(Bot):
         self.rounds_seen += 1
 ```
 
-Add its import and public name to `src/custom_bots.py` alongside the existing example:
+In `src/bot_definitions/my_bot/__init__.py`, export the entry class.
 
 ```python
-from bot_definitions.my_bot import MyBot
-from bot_definitions.small_bid_bot import SmallBidBot
+from .bot import MyBot
 
-__all__ = ["MyBot", "SmallBidBot"]
+__all__ = ["MyBot"]
 ```
+
+In `src/custom_bots.py`, add `from bot_definitions.my_bot import MyBot` alongside
+the existing imports and add `"MyBot"` to `__all__`.
 
 Run it with `python3 src/harness.py 3 --bots custom_bots:MyBot`. Multiple implementations
 can be selected independently, such as
 `--bots custom_bots:MyBot custom_bots:SmallBidBot custom_bots:MyBot`.
-Explicit imports make each public bot name easy to find. Keep definitions in their
-own modules; importing them into `src/custom_bots.py` makes them available to the CLI.
-Workers still import each class from its original `bot_definitions` module, which
-also allows checkpoint recovery without any special registration code.
+Use relative imports within a bot package. Workers import the module where each
+class is defined, so define the entry class at module scope.
 
 All five callbacks are optional and synchronous:
 
@@ -194,8 +203,8 @@ For round-by-round inspection, use `with create_game(...) as game`, call
 `play_round(game)` while `game.auction_gems` is nonempty, and then `finish_game(game)`.
 Repeated finalization neither reveals cards twice nor repeats game-end callbacks.
 The main guard shown above is required for scripts that launch spawned workers.
-Define custom bot classes at module scope inside `src/bot_definitions/` and expose them
-through `src/custom_bots.py`. Avoid defining them inside functions or `__main__`.
+Import custom bot entry classes from `custom_bots` in experiment scripts and
+notebooks.
 
 ## Experiment examples
 
@@ -224,9 +233,10 @@ experiment finishes, including when an exception interrupts it.
 - `src/bot_runner.py`: worker lifecycle, transport, deadlines, and memory recovery.
 - `src/immutable.py`: a pickleable read-only mapping used by cards and snapshots.
 - `src/harness.py`: setup, round resolution, scoring, and CLI.
-- `src/bot_definitions/`: custom bot implementations, including `SmallBidBot` in
-  `small_bid_bot.py`.
+- `src/bot_definitions/`: one package per registered bot, including the example
+  `SmallBidBot` in `small_bid_bot/bot.py`.
 - `src/custom_bots.py`: imports and exposes the bot classes available to the CLI.
+- `tests/`: harness tests and one matching package for each bot with its own tests.
 
 Tests require no third-party packages. Ruff and mypy are optional development tools:
 
