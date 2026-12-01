@@ -5,6 +5,8 @@ from bot_definitions.adaptive_finance_bots import (
     FinanceAwareAdaptiveBot,
     LoanAwareAdaptiveBot,
 )
+from bot_definitions.grace_guo_bots.sampling_bot import SamplingBot
+from bot_definitions.grace_guo_bots.valuation_bot import ValuationBot
 from bot_definitions.market_reader import MarketReader
 from bot_definitions.small_bid_bot import SmallBidBot
 from bot_definitions.ultimate_bot import UltimateBot
@@ -20,8 +22,10 @@ __all__ = [
     "FinanceAwareAdaptiveBot",
     "LoanAwareAdaptiveBot",
     "MarketReader",
+    "SamplingBot",
     "SmallBidBot",
     "UltimateBot",
+    "ValuationBot",
     "ValueLiquidityBot",
     "YaleBot",
 ]
