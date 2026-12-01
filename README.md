@@ -14,6 +14,16 @@ Every player gets a separate bot instance. The default `Bot` bids zero and revea
 a random hidden gem. `--bot-timeout` is a positive number of seconds or `none`;
 it defaults to one second per callback.
 
+## Browser viewer
+
+From the repository root, run `node web/server.mjs` with Node.js 18 or newer and
+open [http://localhost:5173](http://localhost:5173). Choose a bot for each seat,
+then start a game and step through its replay.
+
+The selector lists the harness's built-in `Bot` and the bot names in
+`src/custom_bots.py`'s `__all__`. To use your own bot, register it as shown below,
+then refresh the viewer and select it for a seat.
+
 ## Writing a bot
 
 Give each bot registered in `src/custom_bots.py` its own package under
