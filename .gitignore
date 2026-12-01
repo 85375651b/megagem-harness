@@ -7,3 +7,6 @@ _notes.txt
 .virtual_documents/
 .DS_Store
 ._*
+experiments/**/*.txt
+experiments/**/*.log
+experiments/**/.ipynb_checkpoints/
